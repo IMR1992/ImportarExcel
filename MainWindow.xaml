@@ -1,0 +1,143 @@
+﻿<Window x:Class="ImportarExcel.MainWindow"
+       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+       xmlns:local="clr-namespace:ImportarExcel"
+       mc:Ignorable="d"
+       Title="MainWindow" Height="650" Width="1000">
+   <Window.Resources>
+       <ObjectDataProvider x:Key="NivelesValidosProvider"
+                       ObjectType="{x:Type local:Plano}"
+                       MethodName="get_NivelesValidos"/>
+       <ObjectDataProvider x:Key="CajasValidosProvider"
+                    ObjectType="{x:Type local:Plano}"
+                    MethodName="get_CajasValidos"/>
+        <local:IndexConverter x:Key="IndexConverter"/>
+       <!-- Define a reusable style for the button -->
+       <Style x:Key="RoundedButtonStyle" TargetType="Button">
+           <Setter Property="Template">
+               <Setter.Value>
+                   <ControlTemplate TargetType="Button">
+                       <Border Background="{TemplateBinding Background}" 
+                               BorderBrush="{TemplateBinding BorderBrush}" 
+                               BorderThickness="{TemplateBinding BorderThickness}" 
+                               CornerRadius="4">
+                           <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                       </Border>
+                   </ControlTemplate>
+               </Setter.Value>
+           </Setter>
+       </Style>
+   </Window.Resources>
+   <Grid Margin="10">
+       <Grid.RowDefinitions>
+           <RowDefinition Height="Auto"/>
+           <RowDefinition Height="Auto"/>
+           <RowDefinition Height="*"/>
+           <RowDefinition Height="Auto"/>
+       </Grid.RowDefinitions>        
+
+       <!-- Agrupa el botón y el checkbox horizontalmente -->
+       <Grid Grid.Row="0" Margin="0,0,0,10">
+           <Grid.ColumnDefinitions>
+               <ColumnDefinition Width="Auto"/>
+               <ColumnDefinition Width="Auto"/>
+               <ColumnDefinition Width="*"/>
+           </Grid.ColumnDefinitions>
+           <Button 
+               Content="Importar Excel"
+               Margin="10,0,0,0"
+               Height="30"
+               Width="150"                
+               Click="BtnImportarExcel_Click" 
+               Grid.Column="0"
+               Style="{StaticResource RoundedButtonStyle}"/>
+           <CheckBox x:Name="chkMostrarPrimeraFila"
+             Margin="20,0,0,0"
+             Content="Mostrar primera fila"
+             IsChecked="True"
+             VerticalAlignment="Center"
+             Checked="ChkMostrarPrimeraFila_Checked"
+             Unchecked="ChkMostrarPrimeraFila_Unchecked"
+             Grid.Column="1"/>
+           <TextBlock 
+               x:Name="txtCantidadPlanos"
+               Margin="0,0,30,0" 
+               VerticalAlignment="Center"
+               HorizontalAlignment="Right"
+               Text="Cantidad de Planos: 0"
+               Grid.Column="2"/>
+       </Grid>
+
+   <!-- DataGrid para mostrar y editar los datos -->
+       <DataGrid x:Name="dgPlanos"
+                 Grid.Row="2"
+                 ItemsSource="{Binding Planos}"
+                 AutoGenerateColumns="False"
+                 CanUserAddRows="False"
+                 IsReadOnly="False"
+                 Margin="0,0,10,0">
+           <DataGrid.Resources>
+               <Style TargetType="DataGridCell">
+                   <Style.Triggers>
+                       <DataTrigger Binding="{Binding NivelIncorrecto}" Value="True">
+                            <Setter Property="Background" Value="#D95458"/>
+                           <Setter Property="Foreground" Value="White"/>
+                       </DataTrigger>
+                   </Style.Triggers>
+               </Style>
+           </DataGrid.Resources>
+           <DataGrid.Columns>
+               <DataGridTemplateColumn Header="#" Width="30">
+                   <DataGridTemplateColumn.CellTemplate>
+                       <DataTemplate>
+                           <TextBlock
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"> 
+                               <TextBlock.Text>
+                                   <Binding RelativeSource="{RelativeSource Mode=FindAncestor, AncestorType=DataGridRow}" Converter="{StaticResource IndexConverter}"/>
+                               </TextBlock.Text>
+                           </TextBlock>
+                       </DataTemplate>
+                   </DataGridTemplateColumn.CellTemplate>
+               </DataGridTemplateColumn>
+               <DataGridTextColumn Header="Número de Plano" Binding="{Binding NumeroPlano}" Width ="110" IsReadOnly="True"/>
+               <DataGridTextColumn Header="Nombre de Plano" Binding="{Binding NombrePlano}" Width ="300" IsReadOnly="True"/>
+               <DataGridComboBoxColumn Header="Nivel de Vista" Width ="110"
+               SelectedValueBinding="{Binding NivelVista, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+               SelectedValuePath="."
+               ItemsSource="{Binding Source={StaticResource NivelesValidosProvider}}"                />
+               <DataGridComboBoxColumn Header="Caja de Sección" 
+               SelectedValueBinding="{Binding CajaSeccion, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" 
+               Width="110" 
+               IsReadOnly="False"
+               SelectedValuePath="."
+                ItemsSource="{Binding Source={StaticResource CajasValidosProvider}}"/>
+               <DataGridTextColumn Header="Escala de Vista" Binding="{Binding EscalaVista}" IsReadOnly="True"/>
+           </DataGrid.Columns>
+       </DataGrid>
+       <Grid Grid.Row="3" Margin="0,10,0,0">
+           <Grid.ColumnDefinitions>
+               <ColumnDefinition Width="Auto"/>
+               <ColumnDefinition Width="Auto"/>
+               <ColumnDefinition Width="*"/>
+           </Grid.ColumnDefinitions>
+           <Button 
+           Content="Crear Planos"
+           Height="30"
+           Width="150"              
+           Grid.Column="0"
+           Style="{StaticResource RoundedButtonStyle}"
+           Background= "#BAF1A1" 
+           Foreground="Black"/>
+           <TextBlock         
+           Margin="0,0,30,0" 
+           VerticalAlignment="Bottom"
+           HorizontalAlignment="Right"
+           Text="Numero de errores: 0"
+           Grid.Column="2"/>
+       </Grid>
+   </Grid>
+   
+</Window>
